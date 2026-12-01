@@ -50,3 +50,12 @@ where a change is not meant for everyone.
 A configuration for one particular installation belongs with that installation, not in this repository. When in
 doubt, leave it out and say so in the pull request — an omission is recoverable, a published secret is not.
 
+
+## The company control desk
+
+This project is steered from the Veyral company repository,
+[`Veyral-io/veyral-company`](https://github.com/Veyral-io/veyral-company) (the UI is at
+`https://company.veyral.io`, behind the company sign-in). It lists every project, where it runs, and links every
+plan in this repository on its project page under `docs/projects/`. Decisions about this project are taken in the
+founders' meetings recorded there and then made here, in this repository's own plans. When you add, rename or
+retire a plan here, the desk picks it up on its next refresh (`python3 scripts/projects.py` in that repository).
