@@ -1,0 +1,3 @@
+# The kit's scripts make Python caches when they run: never in git (row 403 of Veyral's problem register).
+__pycache__/
+*.pyc
