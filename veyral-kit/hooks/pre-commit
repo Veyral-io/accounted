@@ -4,7 +4,10 @@
 # Installed by the kit's setup-hooks.sh into the repository's hooks folder (.githooks/ when core.hooksPath points
 # there), beside the hooks already there, never in place of one. It runs check.py on the staged files only: a
 # document you add or change must meet its format, and in Vera and the SDKs no staged file may name a tool we build
-# with (rule V-28). Old files are not checked here. It needs Python 3 and no network.
+# with (rule V-28). Old files are not checked here. It also reports, and never refuses, the documents a code change
+# still lacks (rule V-29: a fix note, the plan's CHANGE LOG, a data-map row, a new folder's README); the pre-push
+# hook and the pull request check refuse them once the repository's .veyral-docs.json enforces. It needs Python 3
+# and no network.
 set -u
 top="$(git rev-parse --show-toplevel)" || exit 0
 kit=""
@@ -18,3 +21,5 @@ if ! python3 "$kit/scripts/check.py" "$top" --no-remote --staged; then
   echo "veyral-kit pre-commit: fix the errors above, then commit again (rules V-15, V-26, V-28; headers.md)." >&2
   exit 1
 fi
+python3 "$kit/scripts/check.py" "$top" --docs --staged --report >&2 || true
+exit 0

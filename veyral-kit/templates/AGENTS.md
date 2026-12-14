@@ -16,6 +16,9 @@ Read this before changing anything here.
 3d. **Every piece of work names why** (`V-27`): a plan names its decision in `decision:`, and the decision lists it.
 3e. **Check before you commit:** `veyral-kit/scripts/setup-hooks.sh` installs the hook that runs
    `veyral-kit/scripts/check.py --staged`; start every document with `veyral-kit/scripts/new.py`.
+3f. **Documents follow the code** (`V-29`): a branch that changes code also carries a fix note or a CHANGELOG line,
+   names its plan with a line in that plan's CHANGE LOG, gives a data-map row for a new table, migration or file
+   store, and a README.md in each new folder. `veyral-kit/scripts/check.py . --docs` says what is missing.
 4. **Owner of each area:** <table of folders and owners>.
 5. **What is special here:** <the stack, the ports, the traps>.
 6. **The company picture** is in the company repository: every project, every plan, the Console.

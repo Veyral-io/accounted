@@ -1,0 +1,7 @@
+{
+  "about": "Settings for veyral-kit/scripts/check.py --docs (rule V-29, veyral-kit/scripts/docscheck.py). Report mode prints what a code change still lacks; on or after enforce_from it is refused. Set \"mode\": \"enforce\" to enforce now, or clear enforce_from to stay in report mode.",
+  "mode": "report",
+  "enforce_from": "2026-12-21",
+  "ignore": [],
+  "readme_skip": []
+}
