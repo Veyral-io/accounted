@@ -1,0 +1,33 @@
+# veyral-check — the Veyral kit's format check on every pull request (VEY-055, rule V-15).
+#
+# Copied by the kit's sync-down.sh into .github/workflows/. It runs check.py on the files the pull request adds or
+# changes: those must meet their format; old files only report debt. It needs no secret and only reads.
+#
+# It runs on GitHub only once the organisation's GitHub billing is fixed (gate G9). Until then the pre-commit
+# hook (.githooks/pre-commit, installed by the kit's setup-hooks.sh) is the gate.
+name: veyral-check
+
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+      - ".veyral-kit.json"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the documents this pull request adds or changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -f 06-SupportApps/OrganizingKit/scripts/check.py ]; then kit=06-SupportApps/OrganizingKit; else kit=veyral-kit; fi
+          python3 "$kit/scripts/check.py" . --no-remote --changed-only --base "origin/$BASE_REF"

@@ -1,0 +1,11 @@
+{
+  "about": "Settings for veyral-kit/scripts/structure.py, saved as .veyral-structure.json at the repository root. Every key is optional; a missing key takes the default shown in structure.py (DEFAULTS). mode: report (problems are warnings, exit 0) or enforce (any problem exits 1), or a map by check, {\"headers\": \"enforce\", \"map\": \"enforce\", \"size\": \"report\", \"docs\": \"report\"}, to turn to enforce check by check (a check it does not name reports). languages: rust, typescript, javascript, kotlin, elixir, python, shell. roots: the folders whose source files are checked. exclude_also: globs added to the default excludes. tests: globs of test files (line 1 only). pending: {glob: who owes it}, counted, not reported. map: the module map plan; empty skips the map check. size: warn and limit in lines, allow {path: why}. docs: globs of plans and docs that must carry a status line; docs_skip: globs left out. doc_code: {page: [paths]}, a page that says design while its code exists.",
+  "mode": "report",
+  "languages": ["elixir", "typescript"],
+  "roots": ["."],
+  "exclude_also": [],
+  "pending": {},
+  "map": "",
+  "size": {"warn": 650, "limit": 800, "allow": {}},
+  "doc_code": {}
+}

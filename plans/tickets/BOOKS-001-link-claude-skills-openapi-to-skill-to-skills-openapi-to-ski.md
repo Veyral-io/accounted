@@ -31,7 +31,7 @@ The company Console's Skills section counted `openapi-to-skill` as a drifting co
 
 ## Comments
 
-- 2026-12-13 · Hœnir, for Josef Lindbom: Fixed by linking the folder; nothing else changed. In review in this pull request.
+- 2026-12-13 · an agent, for Josef Lindbom: Fixed by linking the folder; nothing else changed. In review in this pull request.
 
 ## References
 
@@ -41,4 +41,4 @@ The company Console's Skills section counted `openapi-to-skill` as a drifting co
 
 ## CHANGE LOG
 
-- **2026-12-13** — Hœnir, for Josef Lindbom. Filed with the fix, In Review. Source: Josef, 2026-12-13: "Every problem that you find must be solved."
+- **2026-12-13** — An agent, for Josef Lindbom. Filed with the fix, In Review. Source: Josef, 2026-12-13: "Every problem that you find must be solved."

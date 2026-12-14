@@ -55,7 +55,7 @@
  * Anything not listed is unpriceable and FAILS OPEN. That is the safe direction
  * for a control that can only ever narrow what a key does: a wrong guess at an
  * amount blocks a legitimate commit, and the failure mode of guessing high is
- * an agent that cannot work at all.
+ * An agent that cannot work at all.
  */
 const PRICEABLE_OPERATIONS: Readonly<Record<string, readonly string[]>> = {
   create_voucher: ['total_debit'],

@@ -1,6 +1,6 @@
 /**
  * Kvittojakten for a connected agent: what is missing an underlag, shaped so
- * an agent with its own mail connector can go and find it.
+ * An agent with its own mail connector can go and find it.
  *
  * The built-in hunt (hunt.ts) searches the mailbox Accounted is connected to.
  * This is the other engine for the same job: the user's own agent (Claude,

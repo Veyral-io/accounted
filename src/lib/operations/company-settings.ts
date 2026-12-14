@@ -181,7 +181,7 @@ export function toSettingsResource(companyId: string, row: SettingsRow): Record<
 
 /**
  * An enskild firma's org number is the owner's personnummer (GDPR Art. 5(1)(c)
- * data minimisation): this read also feeds MCP, i.e. an agent's context, so
+ * data minimisation): this read also feeds MCP, i.e. An agent's context, so
  * the birth date is kept and the last four digits (sex and checksum) are
  * masked, the same rule as maskPersonnummer on v1 rosters. An unknown legal
  * form is treated as a person. A legal person's org number is public.

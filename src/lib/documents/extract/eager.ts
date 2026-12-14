@@ -8,7 +8,7 @@ import { FIELD_PREDICATES } from '@/lib/arkiv/facts/predicates'
  * document; the fields something acts on; and the fields that become
  * company facts asked for again and again (who signs, share capital, what
  * the AGM decided). Everything else in a schema is the vocabulary of what
- * an agent may ask a document later (gnubok_ask_document), read from the
+ * An agent may ask a document later (gnubok_ask_document), read from the
  * text at that moment with a page and a quote, never pre-extracted. The
  * record underneath is the full text either way.
  */

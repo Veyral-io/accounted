@@ -1,0 +1,97 @@
+{
+  "about": "One list of statuses for every object the kit knows (VEY-055 §3.2). scripts/formats.py reads it; check.py and the Console import formats.py. `states` run left to right; `side` sit beside them; `terminal` end the object; `aliases` are spellings found in files today, read as the state they name (a warning in an old file, an error in a new or changed one); `given_by` says who alone may set a state. A status is compared without regard to case only through `aliases`; the canonical spelling is the one written here.",
+  "objects": {
+    "plan": {
+      "states": ["Draft", "Proposed", "In Review", "Validated", "In Progress", "Done"],
+      "side": [],
+      "terminal": ["Deferred", "Rejected", "Superseded"],
+      "needs_validation": ["Validated", "In Progress", "Done"],
+      "aliases": {
+        "draft": "Draft", "proposed": "Proposed", "in review": "In Review", "validated": "Validated",
+        "in progress": "In Progress", "done": "Done", "deferred": "Deferred", "rejected": "Rejected",
+        "superseded": "Superseded", "Backlog": "Proposed", "Planned": "Proposed", "Active": "In Progress",
+        "Building": "In Progress", "Built": "Done", "Shipped": "Done", "Complete": "Done", "Completed": "Done",
+        "Parked": "Deferred", "Retired": "Superseded"
+      },
+      "given_by": {"Validated": "a founders' meeting that walked the plan (the Validation page, RULES.md 12a to 12c)"}
+    },
+    "card": {
+      "states": ["Open", "In Progress", "In Review", "Done"],
+      "side": ["Blocked"],
+      "terminal": ["Cancelled"],
+      "aliases": {"open": "Open", "To Do": "Open", "Todo": "Open", "in progress": "In Progress", "in review": "In Review",
+                  "done": "Done", "blocked": "Blocked", "Canceled": "Cancelled", "cancelled": "Cancelled"},
+      "given_by": {"Done": "the card's reviewer, after In Review"}
+    },
+    "decision": {
+      "states": ["proposed", "agreed", "validated"],
+      "side": [],
+      "terminal": ["rejected", "superseded", "deferred"],
+      "labels": {"agreed": "Confirmed"},
+      "aliases": {"confirmed": "agreed", "Confirmed": "agreed", "accepted": "agreed", "Proposed": "proposed",
+                  "Agreed": "agreed", "Validated": "validated", "Rejected": "rejected", "Superseded": "superseded",
+                  "Deferred": "deferred"},
+      "given_by": {"agreed": "every founder (VEY-044)", "validated": "the meeting that walked it"}
+    },
+    "review": {
+      "states": ["proposed", "approved", "running", "in review", "done"],
+      "side": [],
+      "terminal": ["rejected"],
+      "approved_states": ["approved", "running", "in review", "done"],
+      "approvers": ["Josef Lindbom", "Craig Martin", "Reygan Assareh"],
+      "aliases": {"Proposed": "proposed", "Approved": "approved", "Running": "running", "In Review": "in review",
+                  "Done": "done", "Rejected": "rejected"},
+      "given_by": {"approved": "a founder, never the proposer (V-21)", "done": "the pull request review, the second gate (V-21)"}
+    },
+    "agenda": {
+      "states": ["draft", "held", "closed"],
+      "side": [],
+      "terminal": [],
+      "aliases": {"Draft": "draft", "Held": "held", "Closed": "closed"},
+      "given_by": {"closed": "the meeting's owner, once every action is copied to a list"}
+    },
+    "document": {
+      "states": ["draft", "proposed", "review", "accepted"],
+      "side": [],
+      "terminal": ["superseded", "rejected", "record"],
+      "aliases": {"Draft": "draft", "Proposed": "proposed", "Review": "review", "In Review": "review", "in review": "review",
+                  "Accepted": "accepted", "Superseded": "superseded", "Rejected": "rejected", "Record": "record"},
+      "given_by": {"accepted": "the reviewer, or the meeting that walked it"}
+    },
+    "record": {
+      "states": ["record"],
+      "side": [],
+      "terminal": [],
+      "aliases": {"Record": "record"},
+      "given_by": {}
+    },
+    "register": {
+      "states": ["accepted"],
+      "side": [],
+      "terminal": [],
+      "aliases": {},
+      "given_by": {}
+    }
+  },
+  "rows": {
+    "todo": {"open": "⬜", "done": "✅"},
+    "queue": {"open": "⬜", "done": "✅"},
+    "validation_results": ["validated", "validated with changes", "not validated"]
+  },
+  "groups": {
+    "about": "The Console's Status page counts by these groups (statuses.py GROUPS is generated from them in step B1). Keys are lower case.",
+    "map": {
+      "draft": "draft",
+      "proposed": "proposed", "backlog": "proposed", "open": "proposed", "planned": "proposed",
+      "in review": "review", "review": "review",
+      "validated": "validated", "accepted": "validated", "agreed": "validated", "confirmed": "validated", "approved": "validated",
+      "in progress": "in progress", "active": "in progress", "building": "in progress", "running": "in progress",
+      "held": "in progress",
+      "done": "done", "built": "done", "shipped": "done", "complete": "done", "completed": "done", "closed": "done",
+      "deferred": "deferred", "parked": "deferred", "blocked": "deferred",
+      "rejected": "closed", "superseded": "closed", "cancelled": "closed", "canceled": "closed", "retired": "closed",
+      "record": "record"
+    },
+    "order": ["draft", "proposed", "review", "validated", "in progress", "done", "deferred", "closed", "record", "other", "none"]
+  }
+}
