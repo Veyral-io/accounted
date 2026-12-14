@@ -1,0 +1,23 @@
+{
+  "about": "One prefix per project (VEY-020 §3). A plan's name says where it belongs: <PREFIX>-NNN-name.md. Plane project per prefix: to check before the first sync.",
+  "schema": "projects: one row per repository. prefix: the prefix its new plans take (a plans/.prefix file in the repository wins over it); name; repo: OWNER/NAME on GitHub; path: its folder in the company checkout ('.' for the company); kind: company, platform or app; legacy_prefixes: older prefixes its plans still carry (reported as warnings, never errors); proposed: true while the prefix waits for Josef's word. no_build_tool_names: true when the repository ships to clients and must never name a tool we build with (rule V-28, check.py). kitrepo.py resolves a repository by plans/.prefix, then by its origin against repo, then by path.",
+  "projects": [
+    {"prefix": "VEY", "name": "The company", "repo": "Veyral-io/veyral-company", "path": ".", "kind": "company", "legacy_prefixes": []},
+    {"prefix": "AA", "name": "AtlasAlpha (old, being replaced by Vera)", "repo": "Veyral-io/AtlasAlpha", "path": "02-VeyralOS/02-backend/AtlasAlpha", "kind": "platform", "legacy_prefixes": ["ASSIST", "FR", "NV"]},
+    {"prefix": "ASSIST", "name": "AtlasAssistant (old, being replaced by Vera)", "repo": "Veyral-io/AtlasAssistant", "path": "02-VeyralOS/03-products/AtlasAssistant", "kind": "platform", "legacy_prefixes": []},
+    {"prefix": "VA", "name": "Vera", "repo": "Veyral-io/vera", "path": "02-VeyralOS/03-products/Vera", "kind": "app", "legacy_prefixes": [], "no_build_tool_names": true},
+    {"prefix": "VV", "name": "Veyral Vault", "repo": "Veyral-io/veyral-vault", "path": "02-VeyralOS/03-products/VeyralVault", "kind": "platform", "legacy_prefixes": []},
+    {"prefix": "VS", "name": "VeyralSDK", "repo": "Veyral-io/VeyralSDK", "path": "02-VeyralOS/02-backend/VeyralAgentSDK", "kind": "platform", "legacy_prefixes": ["YC"], "no_build_tool_names": true},
+    {"prefix": "NOV", "name": "Novito", "repo": "Veyral-io/novito", "path": "02-VeyralOS/03-products/novito", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "SHELF", "name": "The shelf", "repo": "Veyral-io/shelf", "path": "02-VeyralOS/01-AssitantApps/shelf", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "WB", "name": "Whiteboard", "repo": "Veyral-io/whiteboard", "path": "02-VeyralOS/04-opensource-tests/whiteboard", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "DESK", "name": "Desk", "repo": "Veyral-io/desk", "path": "06-SupportApps/desk", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "BOOKS", "name": "Books (Accounted)", "repo": "Veyral-io/accounted", "path": "02-VeyralOS/04-opensource-tests/accounted", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "FOREMAN", "name": "Foreman", "repo": "Veyral-io/ForemanAI-Elixir", "path": "02-VeyralOS/03-products/foreman", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "SCAN", "name": "Veyral Scan", "repo": "Veyral-io/audit-tools", "path": "02-VeyralOS/03-products/audit-tools", "kind": "app", "legacy_prefixes": []},
+    {"prefix": "VP", "name": "VeyralPlaneSDK", "repo": "Veyral-io/veyral-plane", "path": "02-VeyralOS/02-backend/VeyralPlaneSDK", "kind": "platform", "legacy_prefixes": ["P"], "proposed": true, "no_build_tool_names": true},
+    {"prefix": "VE", "name": "VeyralElixirSDK", "repo": "Veyral-io/veyral-elixir", "path": "02-VeyralOS/02-backend/VeyralElixirSDK", "kind": "platform", "legacy_prefixes": [], "proposed": true, "no_build_tool_names": true},
+    {"prefix": "AWB", "name": "The assistant whiteboard", "repo": "Veyral-io/appwhitebord", "path": "02-VeyralOS/01-AssitantApps/whiteboard", "kind": "app", "legacy_prefixes": [], "proposed": true},
+    {"prefix": "SK", "name": "The skills library", "repo": "Veyral-io/veyral-skills", "path": "06-SupportApps/skills", "kind": "platform", "legacy_prefixes": [], "proposed": true}
+  ]
+}

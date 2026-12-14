@@ -29,4 +29,4 @@ validates it, then ✅.
 
 ## CHANGE LOG
 
-- **2026-12-13** — Hœnir (heimdall), for Josef Lindbom. Written: the kit check asked for a plans/ folder. Source: Josef, 2026-12-13: "every problem you find must be solved" (the kit check, `check.py --all`).
+- **2026-12-13** — An agent, for Josef Lindbom. Written: the kit check asked for a plans/ folder. Source: Josef, 2026-12-13: "every problem you find must be solved" (the kit check, `check.py --all`).
