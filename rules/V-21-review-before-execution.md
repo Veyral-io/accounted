@@ -39,4 +39,4 @@ flowchart LR
 - **2026-12-09** — An agent, for Josef Lindbom. Written: the gap at V-21 filled with "Review before
   execution". Why: nothing in the kit held an agent's proposal until a founder said yes. Source: Josef, 2026-12-09;
   VEY-055 A7.
-- **2026-12-14** — An agent, for Josef Lindbom. The proposer list says an agent instead of naming Josef's own tools. Why: Josef's own tools are never named in Veyral's repositories. Source: Josef, 2026-12-13: his own tools are never named in Veyral's repositories or on company.veyral.io.
+- **2026-12-14** — An agent, for Josef Lindbom. The proposer list says an agent instead of naming an agent of Josef's private agent system. Why: that system is never named in Veyral's repositories. Source: Josef, 2026-12-13: it never appears in Veyral's repositories or on company.veyral.io.

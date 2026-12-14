@@ -7,7 +7,7 @@
     python3 06-SupportApps/OrganizingKit/scripts/check.py --changed-only   # only the files this branch adds or changes (CI)
     python3 06-SupportApps/OrganizingKit/scripts/check.py --staged         # only the files staged for the commit (the hook)
     python3 06-SupportApps/OrganizingKit/scripts/check.py --strict ...     # warnings fail too
-    python3 06-SupportApps/OrganizingKit/scripts/check.py --no-remote      # skip the GitHub look (offline)
+    python3 06-SupportApps/OrganizingKit/scripts/check.py --no-remote      # skip the forge look (offline)
 
 Every document type the kit knows is checked through scripts/formats.py: plans, cards (tickets), decisions and their
 register, agendas, transcripts, pasted meeting notes, handoffs, fix notes, feature pages, review items, todo lists,
@@ -19,9 +19,9 @@ uncommitted and untracked files) must meet its format: what is wrong is an ERROR
 and untouched reports the same things as WARNINGS, debt its owner pays down when next touching it. Old transcripts
 are records and are never asked to change. Two files with one number is always an error.
 
-For one repository it also asks GitHub: a plan number this branch adds that is already on the default branch under
-another file, or in another open pull request, is an ERROR (two workers took the same number; renumber yours, new.py
-reserves a free one). When GitHub cannot be asked it is a warning; --require-remote makes that an error too.
+For one repository it also asks the forge (GitHub or Forgejo, VEYRAL_FORGE in forge.py): a plan number this branch
+adds that is already on the default branch under another file, or in another open pull request, is an ERROR (two
+workers took the same number; renumber yours, new.py reserves a free one). When the forge cannot be asked it is a warning; --require-remote makes that an error too.
 
 Build-tool names (rule V-28): for a repository whose prefixes.json row has "no_build_tool_names": true (Vera and the
 SDKs), no tracked file, commit message or branch may name a tool or environment we build with. The names are company
@@ -32,7 +32,7 @@ staged files as staged (--staged), the changed files and the branch's commit mes
 range's messages and changed files (--range, the pre-push hook). With no list found it is a warning, or an error with
 --require-names (CI). --names-only skips the format checks.
 
-Names the list gives with "repos": "all" (Josef's own tools, stored as hashes) are checked in every repository, the
+Names the list gives with "repos": "all" (Josef's private agent system, stored as hashes) are checked in every repository, the
 company's too: in a file a commit, a push or a pull request adds or changes they are an ERROR; in a full run of a
 repository that is not flagged, old files only report them as debt.
 
@@ -226,7 +226,7 @@ def remote_problems(repo: Path, prefix: str, slug: str, require: bool) -> tuple:
         slug = slug or kitrepo.project_for(repo).get("repo", "") or plannum.remote_repo(repo)
         return plannum.collisions(slug, prefix, mine, branch_name(repo)), []
     except plannum.RemoteError as e:
-        msg = f"could not ask GitHub whether the plan numbers are free ({e})"
+        msg = f"could not ask {plannum.forge.label()} whether the plan numbers are free ({e})"
         return ([msg], []) if require else ([], [msg])
 
 
@@ -311,9 +311,9 @@ def main() -> int:
     ap.add_argument("--staged", action="store_true", help="only files staged for the next commit (implies --changed-only)")
     ap.add_argument("--base", default="", help="the branch to diff against (default origin/main, else main)")
     ap.add_argument("--every-file-new", action="store_true", help="treat every file as added: no grandfathering")
-    ap.add_argument("--remote", default="", help="OWNER/NAME on GitHub (default: the kit's row for the repo, else the origin)")
-    ap.add_argument("--no-remote", action="store_true", help="do not ask GitHub about plan numbers")
-    ap.add_argument("--require-remote", action="store_true", help="failing to ask GitHub is an error")
+    ap.add_argument("--remote", default="", help="OWNER/NAME on the forge (default: the kit's row for the repo, else the origin)")
+    ap.add_argument("--no-remote", action="store_true", help="do not ask the forge about plan numbers")
+    ap.add_argument("--require-remote", action="store_true", help="failing to ask the forge is an error")
     ap.add_argument("--quiet", action="store_true", help="only the summary line per repository")
     ap.add_argument("--no-own-checks", action="store_true", help="skip the repository's own checks in .veyral-kit.json")
     ap.add_argument("--names-only", action="store_true", help="only the build-tool names check (rule V-28)")

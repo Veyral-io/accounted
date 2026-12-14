@@ -25,7 +25,7 @@ The list file:
 
 `in` defaults to files and messages. Nothing is allowed by default.
 
-A name may instead be given as hashes, so the list itself does not spell it out (Josef's own tools, which must not
+A name may instead be given as hashes, so the list itself does not spell it out (Josef's private agent system, which must not
 appear in any Veyral repository, not even in this list):
 
   {"name": "...", "words": ["<sha256>", ...], "parts": {"<length>": ["<sha256>", ...]}, "in": ["files"],

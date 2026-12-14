@@ -18,9 +18,9 @@
     python3 06-SupportApps/OrganizingKit/scripts/new.py plan "..." --repo 02-VeyralOS/03-products/novito     # another repository, its prefix
 
 Numbered kinds: a plan or ticket gets <PREFIX>-NNN, a decision <PREFIX>-D-NNN, a review item <PREFIX>-R-NNN, each
-its own series under the repository's prefix (kitrepo.py). The number is RESERVED on GitHub before the file is
-written (plannum.py): it counts this checkout, the default branch, every open pull request, every remote branch and
-every earlier reservation, then creates the branch reserve/<ID>, which only one worker can do. If GitHub cannot be
+its own series under the repository's prefix (kitrepo.py). The number is RESERVED on the forge (GitHub or Forgejo,
+forge.py) before the file is written (plannum.py): it counts this checkout, the default branch, every open pull request, every remote branch and
+every earlier reservation, then creates the branch reserve/<ID>, which only one worker can do. If the forge cannot be
 reached nothing is written, unless you pass --offline (then the number is only the next one in this checkout:
 check.py will catch a clash later). The file is written, never overwritten, and its path printed. Nothing is committed.
 """
@@ -127,7 +127,7 @@ def build(kind: str, title: str, repo: Path, a) -> tuple:
             ident = plannum.reserve(repo, series, local_numbers(repo, series, as_kind), slug=a.remote or repo_slug(repo),
                                     offline=a.offline, fmt=fmt)
         except plannum.RemoteError as e:
-            sys.exit(f"could not reserve a number on GitHub, nothing written: {e}\n"
+            sys.exit(f"could not reserve a number on {plannum.forge.label()}, nothing written: {e}\n"
                      "(--offline takes the next number in this checkout, unreserved)")
         text = text.replace("<PREFIX>-NNN of the plan it belongs to>", a.parent or "<parent>")
         text = text.replace("**Plan:** <parent> · **Owner:** <name>", f"**Plan:** {a.parent or '<parent>'} · **Owner:** {owner}")
@@ -183,7 +183,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kind", choices=sorted(TEMPLATES))
     ap.add_argument("title", help='the title; "-" reads one title a line from stdin and writes one file each, '
-                    "with one look at GitHub for the whole batch")
+                    "with one look at the forge for the whole batch")
     ap.add_argument("--repo", default=".", help="the repository to write in (default: here)")
     ap.add_argument("--folder", default="", help="a topic folder under plans/ (strategy, offer, …); a fix note's component")
     ap.add_argument("--owner", default="")
@@ -199,8 +199,8 @@ def main() -> int:
     ap.add_argument("--present", default="", help="a transcript's people present")
     ap.add_argument("--language", default="", help="a transcript's language")
     ap.add_argument("--source", default="", help="a transcript's or notes' source (the recording, who pasted it)")
-    ap.add_argument("--remote", default="", help="OWNER/NAME on GitHub, when it is not the kit's row or the origin")
-    ap.add_argument("--offline", action="store_true", help="do not reserve on GitHub (only the next number in this checkout)")
+    ap.add_argument("--remote", default="", help="OWNER/NAME on the forge, when it is not the kit's row or the origin")
+    ap.add_argument("--offline", action="store_true", help="do not reserve on the forge (only the next number in this checkout)")
     a = ap.parse_args()
     if a.date and not formats.DATE.match(a.date):
         sys.exit("--date is written YYYY-MM-DD")
