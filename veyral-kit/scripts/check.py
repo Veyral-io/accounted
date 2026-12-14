@@ -43,6 +43,16 @@ A repository may add checks of its own: `.veyral-kit.json` may hold "checks", a 
 words, run in the repository's folder); one that exits non-zero is an ERROR with the end of its output. The skills
 library uses it for `python3 scripts/library.py check`. --no-own-checks skips them.
 
+Documents with the code (rule V-29): --docs checks that a branch which changes source code also carries a fix note
+or a CHANGELOG line, a plan or ticket id named in its commits or pull request with that plan's CHANGE LOG touched, a
+data-map row when it adds a migration, a table or a file store, and a README.md in each new folder
+(scripts/docscheck.py says exactly what counts). The repository's .veyral-docs.json sets report or enforce mode.
+
+    python3 veyral-kit/scripts/check.py . --docs                         # this branch against origin/main
+    python3 veyral-kit/scripts/check.py . --docs --staged --report       # the pre-commit hook: always reports
+    python3 veyral-kit/scripts/check.py . --docs --head <sha>            # the pre-push hook: what is pushed
+    VEYRAL_PR_TEXT="$TITLE $BODY" python3 veyral-kit/scripts/check.py . --docs   # the pull request check
+
 It reads, never writes. Exit 0 when there are no errors (no warnings either, with --strict).
 """
 import argparse
@@ -55,6 +65,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import buildnames  # noqa: E402
+import docscheck  # noqa: E402
 import formats  # noqa: E402
 import kitrepo  # noqa: E402
 import plannum  # noqa: E402
@@ -265,6 +276,32 @@ def build_name_problems(repo: Path, row: dict, a, changed: set, only_changed: bo
     return [buildnames.message(h) for h in left], warnings
 
 
+def docs_problems(repo: Path, name: str, prefix: str, legacy: list, company: bool, a) -> bool:
+    """Print the documents a code change leaves behind (rule V-29); True when that fails the run."""
+    cfg = docscheck.settings(repo)
+    base = a.base or kitrepo.default_base(repo)
+    branch = docscheck.Branch(repo, base, a.head or "HEAD", staged=a.staged, working=not (a.head or a.staged))
+    pr_text = a.pr_text or os.environ.get("VEYRAL_PR_TEXT", "")
+    bname = a.branch or ("" if a.head else branch_name(repo))
+    r = docscheck.check(repo, branch, prefix, legacy, kitrepo.projects(), company, pr_text, bname, cfg)
+    enforce = (cfg["enforce"] or a.enforce) and not a.report
+    mode = "enforce" if enforce else "report" + (f", enforced from {cfg['enforce_from']}" if cfg.get("enforce_from")
+                                                 and not cfg["enforce"] else "")
+    if not r["source"]:
+        print(f"{name} [{prefix}] docs: ok — no source code changed")
+        return False
+    state = "ok" if not r["missing"] else ("FAIL" if enforce else "missing")
+    print(f"{name} [{prefix}] docs: {state} — {len(r['source'])} source file(s) changed, {len(r['missing'])} "
+          f"document(s) missing; mode {mode}")
+    for x in r["missing"]:
+        print(f"  {'error' if enforce else 'missing'} {x}")
+    for x in r["notes"]:
+        print(f"  note    {x}")
+    if r["missing"] and not enforce:
+        print("  (report mode: nothing is refused yet; rule V-29)")
+    return bool(r["missing"]) and enforce
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("repo", nargs="?", default=".")
@@ -284,6 +321,11 @@ def main() -> int:
     ap.add_argument("--branch", default="", help="also check this branch name (pre-push passes the pushed branch)")
     ap.add_argument("--names", default="", help="the build-tool list file (default: see scripts/buildnames.py)")
     ap.add_argument("--require-names", action="store_true", help="no build-tool list found is an error (CI)")
+    ap.add_argument("--docs", action="store_true", help="only the documents-with-the-code check (rule V-29)")
+    ap.add_argument("--head", default="", help="--docs: check the branch up to this commit (pre-push), not the work tree")
+    ap.add_argument("--pr-text", default="", help="--docs: the pull request's title and text (default $VEYRAL_PR_TEXT)")
+    ap.add_argument("--report", action="store_true", help="--docs: only report, whatever .veyral-docs.json says")
+    ap.add_argument("--enforce", action="store_true", help="--docs: missing documents fail, whatever .veyral-docs.json says")
     a = ap.parse_args()
     only_changed = a.changed_only or a.staged
     if a.all:
@@ -303,6 +345,9 @@ def main() -> int:
         row = kitrepo.project_for(repo)
         prefix = row.get("prefix", "?")
         legacy = row.get("legacy_prefixes", [])
+        if a.docs:
+            failed |= docs_problems(repo, name, prefix, legacy, company, a)
+            continue
         changed = kitrepo.changed_files(repo, a.base, a.staged)
         names_only = a.names_only or bool(a.range)
         errors, warnings = ([], []) if only_changed or names_only else check_layout(repo, company)

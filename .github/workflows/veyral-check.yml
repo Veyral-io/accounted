@@ -1,7 +1,11 @@
-# veyral-check — the Veyral kit's format check on every pull request (VEY-055, rule V-15).
+# veyral-check — the Veyral kit's checks on every pull request (VEY-055, rules V-15 and V-29).
 #
 # Copied by the kit's sync-down.sh into .github/workflows/. It runs check.py on the files the pull request adds or
-# changes: those must meet their format; old files only report debt. It needs no secret and only reads.
+# changes: those must meet their format; old files only report debt. Then check.py --docs: a pull request that
+# changes source code carries its fix note or CHANGELOG line, names its plan with that plan's CHANGE LOG touched, a
+# data-map row for a new store and a README in a new folder; it fails only when .veyral-docs.json enforces. It needs
+# no secret and only reads. The pull request's title and text reach the check through the environment, never
+# through the shell's command line.
 #
 # It runs on GitHub only once the organisation's GitHub billing is fixed (gate G9). Until then the pre-commit
 # hook (.githooks/pre-commit, installed by the kit's setup-hooks.sh) is the gate.
@@ -9,9 +13,7 @@ name: veyral-check
 
 on:
   pull_request:
-    paths:
-      - "**/*.md"
-      - ".veyral-kit.json"
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -31,3 +33,14 @@ jobs:
         run: |
           if [ -f 06-SupportApps/OrganizingKit/scripts/check.py ]; then kit=06-SupportApps/OrganizingKit; else kit=veyral-kit; fi
           python3 "$kit/scripts/check.py" . --no-remote --changed-only --base "origin/$BASE_REF"
+      - name: Check that code changes carry their documents (rule V-29)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ -f 06-SupportApps/OrganizingKit/scripts/check.py ]; then kit=06-SupportApps/OrganizingKit; else kit=veyral-kit; fi
+          export VEYRAL_PR_TEXT="$PR_TITLE
+          $PR_BODY"
+          python3 "$kit/scripts/check.py" . --no-remote --docs --base "origin/$BASE_REF" --head HEAD --branch "$HEAD_REF"
