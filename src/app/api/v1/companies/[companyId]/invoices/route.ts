@@ -29,7 +29,12 @@ import { withApiV1, type ApiV1Context } from '@/lib/api/v1/with-api-v1'
 import { v1ErrorResponse, v1ErrorResponseFromCode, v1ValidationError } from '@/lib/api/v1/errors'
 import { readV1JsonBody } from '@/lib/api/v1/body'
 import { CreateInvoiceSchema } from '@/lib/api/schemas'
-import { INVOICE_FULL_COLUMNS, INVOICE_ITEM_FULL_COLUMNS } from '@/lib/api/v1/invoice-columns'
+import {
+  INVOICE_FULL_COLUMNS,
+  INVOICE_ITEM_FULL_COLUMNS,
+  INVOICE_REMINDERS_SELECT,
+  reminderSummary,
+} from '@/lib/api/v1/invoice-columns'
 import { buildInvoiceWriteData } from '@/lib/invoices/build-invoice-write'
 import { resolveInvoicePayeeChoice } from '@/lib/invoices/invoice-payee'
 import { effectiveQuoteStatus } from '@/lib/invoices/quote-status'
@@ -118,6 +123,8 @@ const InvoiceSummary = z.object({
   remaining_amount: z.number(),
   paid_at: z.string().nullable(),
   created_at: z.string(),
+  reminder_level: z.number().int().nullable(),
+  last_reminder_at: z.string().nullable(),
 })
 
 const InvoicesListResponse = listEnvelope(InvoiceSummary)
@@ -200,6 +207,7 @@ registerEndpoint({
     'Fetching a single invoice you already know the id of: use GET /api/v1/companies/{companyId}/invoices/{id}. Supplier invoices are a different resource (supplier-invoices).',
   pitfalls: [
     'Draft invoices have invoice_number=null until they are sent.',
+    'reminder_level (1 to 3) and last_reminder_at are the payment reminders Accounted recorded for the invoice, null when none. A reminder is recorded before its e-mail is sent, so one whose sending failed also counts.',
     'remaining_amount is the unpaid portion (total − paid_amount); use status=paid or remaining_amount=0 to filter for closed invoices.',
     'Credit notes appear with status=credited and a credited_invoice_id field on the detail endpoint.',
     'Ordering is by created_at (registration time), not invoice_date. Backdated invoices therefore appear where they were created, not where their date falls: filter on ?date_from / ?date_to when you care about the business date.',
@@ -226,6 +234,8 @@ registerEndpoint({
           remaining_amount: 12500,
           paid_at: null,
           created_at: '2026-05-01T09:14:33Z',
+          reminder_level: null,
+          last_reminder_at: null,
         },
       ],
       meta: {
@@ -287,7 +297,7 @@ export const GET = withApiV1<{ params: Promise<{ companyId: string }> }>(
       ? `customer:customers(${CUSTOMER_LIST_CONTEXT_COLUMNS})`
       : `customer:customers(${CUSTOMER_NAME_ONLY_COLUMNS})`
     const itemsSelect = expand.has('items') ? `, items:invoice_items(${INVOICE_ITEM_COLUMNS})` : ''
-    const selectClause = `${INVOICE_SUMMARY_COLUMNS}, ${customerSelect}${itemsSelect}`
+    const selectClause = `${INVOICE_SUMMARY_COLUMNS}, ${customerSelect}, ${INVOICE_REMINDERS_SELECT}${itemsSelect}`
 
     // Sort by (created_at DESC, id ASC). created_at is the stable cursor
     // anchor: it's a real timestamp (passes ISO-8601 validation in
@@ -388,6 +398,7 @@ export const GET = withApiV1<{ params: Promise<{ companyId: string }> }>(
         remaining_amount: r.remaining_amount,
         paid_at: r.paid_at,
         created_at: r.created_at,
+        ...reminderSummary(r.reminders),
       }
       return {
         ...base,

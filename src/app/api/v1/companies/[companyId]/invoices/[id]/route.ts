@@ -30,7 +30,12 @@ import { registerEndpoint, dataEnvelope } from '@/lib/api/v1/registry'
 import { withApiV1 } from '@/lib/api/v1/with-api-v1'
 import { v1ErrorResponse, v1ErrorResponseFromCode, v1ValidationError } from '@/lib/api/v1/errors'
 import { readV1JsonBody } from '@/lib/api/v1/body'
-import { INVOICE_FULL_COLUMNS, INVOICE_ITEM_FULL_COLUMNS } from '@/lib/api/v1/invoice-columns'
+import {
+  INVOICE_FULL_COLUMNS,
+  INVOICE_ITEM_FULL_COLUMNS,
+  INVOICE_REMINDERS_SELECT,
+  reminderSummary,
+} from '@/lib/api/v1/invoice-columns'
 import { DimensionsBagSchema } from '@/lib/bookkeeping/dimension-resolver'
 import { CreateInvoiceItemSchema, InvoiceQrModeSchema, InvoiceVatOverrideShape } from '@/lib/api/schemas'
 import { buildInvoiceWriteData, type InvoiceWriteItemInput } from '@/lib/invoices/build-invoice-write'
@@ -98,6 +103,9 @@ const InvoiceDetail = z.object({
   remaining_amount: z.number(),
   paid_at: z.string().nullable(),
   created_at: z.string(),
+  // On GET only: the payment reminders recorded for the invoice.
+  reminder_level: z.number().int().nullable().optional(),
+  last_reminder_at: z.string().nullable().optional(),
 })
 
 const ALLOWED_EXPAND = ['items', 'payments'] as const
@@ -128,6 +136,7 @@ registerEndpoint({
   doNotUseFor:
     'Listing invoices (use GET /api/v1/companies/{companyId}/invoices). Bookkeeping verifikationer tied to the invoice (use the journal-entries endpoints in a later phase).',
   pitfalls: [
+    'reminder_level (1 to 3) and last_reminder_at are the payment reminders Accounted recorded for the invoice, null when none. A reminder is recorded before its e-mail is sent, so one whose sending failed also counts.',
     'Returns 404 if the invoice does not belong to the company in the URL: does not leak existence across companies.',
     'paid_at and remaining_amount can lag behind the latest payment by a few seconds during high-volume reconciliation.',
   ],
@@ -193,7 +202,7 @@ export const GET = withApiV1<{ params: Promise<{ companyId: string; id: string }
     const paymentsSelect = expand.has('payments')
       ? `, payments:invoice_payments(${INVOICE_PAYMENT_COLUMNS})`
       : ''
-    const selectClause = `${INVOICE_DETAIL_COLUMNS}, customer:customers(${CUSTOMER_DETAIL_COLUMNS})${itemsSelect}${paymentsSelect}`
+    const selectClause = `${INVOICE_DETAIL_COLUMNS}, customer:customers(${CUSTOMER_DETAIL_COLUMNS}), ${INVOICE_REMINDERS_SELECT}${itemsSelect}${paymentsSelect}`
 
     const { data, error } = await ctx.supabase
       .from('invoices')
@@ -217,11 +226,14 @@ export const GET = withApiV1<{ params: Promise<{ companyId: string; id: string }
 
     // Quotes: report the effective decision (expired is derived from
     // valid_until, never stored). Null for every other document type.
-    const row = data as unknown as Record<string, unknown> & {
+    const { reminders, ...row } = data as unknown as Record<string, unknown> & {
       quote_status?: string | null
       valid_until?: string | null
     }
-    return ok({ ...row, quote_status: effectiveQuoteStatus(row) }, { requestId: ctx.requestId })
+    return ok(
+      { ...row, quote_status: effectiveQuoteStatus(row), ...reminderSummary(reminders) },
+      { requestId: ctx.requestId },
+    )
   },
 )
 

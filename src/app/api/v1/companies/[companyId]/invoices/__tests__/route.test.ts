@@ -186,6 +186,33 @@ describe('GET /api/v1/companies/:companyId/invoices', () => {
     expect(body.meta.request_id).toMatch(/^req_/)
   })
 
+  it('shows the reminders recorded for an invoice: the highest level and the latest send', async () => {
+    const reminded = {
+      ...SAMPLE_INVOICE,
+      reminders: [
+        { reminder_level: 2, sent_at: '2026-06-15T08:00:00Z' },
+        { reminder_level: 1, sent_at: '2026-06-07T08:00:00Z' },
+      ],
+    }
+    mockServiceClient.mockReturnValue(
+      makeFlexibleSupabase({
+        company_members: { data: { company_id: COMPANY_ID, role: 'owner' }, error: null },
+        invoices: { data: [reminded, { ...SAMPLE_INVOICE, reminders: [] }], error: null },
+      }),
+    )
+
+    const res = await listInvoices(
+      makeRequest(`https://x.test/api/v1/companies/${COMPANY_ID}/invoices`),
+      companyParams(COMPANY_ID),
+    )
+
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.data[0]).toMatchObject({ reminder_level: 2, last_reminder_at: '2026-06-15T08:00:00Z' })
+    expect(body.data[1]).toMatchObject({ reminder_level: null, last_reminder_at: null })
+    expect(body.data[0].reminders).toBeUndefined()
+  })
+
   it('embeds the full customer when ?expand=customer is requested', async () => {
     const sampleWithFullCustomer = {
       ...SAMPLE_INVOICE,
@@ -305,6 +332,28 @@ describe('GET /api/v1/companies/:companyId/invoices', () => {
 })
 
 describe('GET /api/v1/companies/:companyId/invoices/:id', () => {
+  it('shows the reminders recorded for the invoice', async () => {
+    mockServiceClient.mockReturnValue(
+      makeFlexibleSupabase({
+        company_members: { data: { company_id: COMPANY_ID, role: 'owner' }, error: null },
+        invoices: {
+          data: { ...SAMPLE_INVOICE, reminders: [{ reminder_level: 1, sent_at: '2026-06-07T08:00:00Z' }] },
+          error: null,
+        },
+      }),
+    )
+
+    const res = await getInvoice(
+      makeRequest(`https://x.test/api/v1/companies/${COMPANY_ID}/invoices/${INVOICE_ID}`),
+      detailParams(COMPANY_ID, INVOICE_ID),
+    )
+
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.data).toMatchObject({ reminder_level: 1, last_reminder_at: '2026-06-07T08:00:00Z' })
+    expect(body.data.reminders).toBeUndefined()
+  })
+
   it('returns the invoice with the embedded customer', async () => {
     mockServiceClient.mockReturnValue(
       makeFlexibleSupabase({
