@@ -43,3 +43,21 @@ export const INVOICE_PDF_COLUMNS =
 
 export const INVOICE_ITEM_FULL_COLUMNS =
   'id, sort_order, line_type, description, quantity, unit, unit_price, discount_percent, line_total, vat_rate, vat_amount, article_id, revenue_account, deduction_type, deduction_amount, labor_hours, work_type, housing_designation, apartment_number, brf_org_number, dimensions, sales_order_item_id, created_at'
+
+/** The payment reminders recorded for an invoice, embedded on v1 reads. */
+export const INVOICE_REMINDERS_SELECT = 'reminders:invoice_reminders(reminder_level, sent_at)'
+
+/** The highest reminder level recorded for an invoice and when the latest one was, or nulls when there is none. */
+export function reminderSummary(rows: unknown): {
+  reminder_level: number | null
+  last_reminder_at: string | null
+} {
+  const reminders = Array.isArray(rows)
+    ? (rows as { reminder_level: number; sent_at: string | null }[])
+    : []
+  const sent = reminders.map((r) => r.sent_at).filter((at): at is string => at !== null)
+  return {
+    reminder_level: reminders.length ? Math.max(...reminders.map((r) => r.reminder_level)) : null,
+    last_reminder_at: sent.sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null,
+  }
+}
